@@ -94,4 +94,4 @@ def test_tradeoff():
     pandas.DataFrame
         Growth rates for varying tradeoff values.
     """
-    return pd.read_csv(join(this_dir, "artifacts", "crc_tradeoff.csv"), index_col=0)
+    pass

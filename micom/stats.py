@@ -32,74 +32,16 @@ def fdr_adjust(p):
 
 
 def _run_test(args):
-    df, col, groups = args
-    met = df.metabolite.iloc[0]
-    if len(groups) == 2:
-        lfc = np.log2(df.flux[df[col] == groups[1]].mean() + 1e-6) - np.log2(
-            df.flux[df[col] == groups[0]].mean() + 1e-6
-        )
-        try:
-            p = mannwhitneyu(
-                df.flux[df[col] == groups[0]], df.flux[df[col] == groups[1]]
-            )[1]
-        except Exception:
-            p = np.nan
-
-        return pd.DataFrame(
-            {
-                "metabolite": met,
-                "log_fold_change": lfc,
-                "p": p,
-                "n": df.shape[0],
-            },
-            index=[0],
-        )
-    elif len(groups) > 2:
-        lstd = df.groupby(col).flux.apply(lambda x: np.log2(x.mean() + 1e-6)).std()
-        try:
-            gs = [df.flux[df[col] == c] for c in groups]
-            p = kruskal(*gs)[1]
-        except Exception:
-            p = np.nan
-
-        return pd.DataFrame(
-            {
-                "metabolite": met,
-                "log_mean_std": lstd,
-                "p": p,
-                "n": df.shape[0],
-            },
-            index=[0],
-        )
+    pass
 
 
 def _run_corr(args):
-    df, col = args
-    met = df.metabolite.iloc[0]
-    try:
-        rho, p = spearmanr(df["flux"], df[col])
-    except Exception:
-        rho, p = np.nan, np.nan
-    return pd.DataFrame(
-        {
-            "metabolite": met,
-            "spearman_rho": rho,
-            "p": p,
-            "n": df.shape[0],
-        },
-        index=[0],
-    )
+    pass
 
 
 def fill_missing_fluxes(fluxes, index_vars=["sample_id"], fill=1e-6):
     """Fills missing fluxes with a replacement."""
-    piv = fluxes.pivot_table(
-        index=index_vars, columns="metabolite", values="flux", fill_value=fill
-    )
-    fluxes = piv.melt(
-        var_name="metabolite", value_name="flux", ignore_index=False
-    ).reset_index()
-    return fluxes
+    pass
 
 
 def compare_groups(

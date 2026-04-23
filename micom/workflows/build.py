@@ -15,30 +15,12 @@ import zipfile
 logger = logging.getLogger(__name__)
 
 def _reduce_group(df):
-    keep = df.columns[df.nunique() == 1]
-    new = df.iloc[0, :][keep]
-    if "file" in df.columns:
-        new["file"] = "|".join(df.file.astype(str))
-    return pd.DataFrame.from_records([new])
+    pass
 
 
 def build_and_save(args):
     """Build a single community model."""
-    s, tax, db, out, cutoff, solver = args
-
-    if os.path.exists(out):
-        com = load_pickle(out)
-    else:
-        com = Community(
-            tax, model_db=db, id=s, progress=False, rel_threshold=cutoff, solver=solver
-        )
-        com.to_pickle(out)
-    if db is None:
-        metrics = pd.DataFrame({"sample_id": s}, index=[0])
-    else:
-        metrics = com.build_metrics.to_frame().T
-        metrics["sample_id"] = s
-    return metrics
+    pass
 
 
 def build(
@@ -174,13 +156,7 @@ REQ_FIELDS = pd.Series(
 
 
 def _summarize_models(args):
-    tid, row, new_path = args
-    files = row["file"].split("|")
-    if len(files) > 1:
-        mod = join_models(files, id=tid)
-    else:
-        mod = _read_model(files[0])
-    save_json_model(mod, new_path)
+    pass
 
 
 def build_database(

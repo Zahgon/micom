@@ -42,7 +42,7 @@ class Visualization(object):
         -------
         nothing
         """
-        webbrowser.open("file://%s" % path.realpath(self.filename), new=2)
+        pass
 
     def save(self, **kwargs):
         """Render and and save the visualization."""

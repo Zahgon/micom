@@ -34,36 +34,7 @@ def process_medium(medium, samples):
 
 def _medium(args):
     """Get minimal medium for a single model."""
-    s, p, com_growth, growth, mc, weights, solution = args
-    com = load_pickle(p)
-
-    tol = com.solver.configuration.tolerances.feasibility
-
-    res = mm.minimal_medium(
-        com,
-        community_growth=com_growth,
-        min_growth=growth,
-        minimize_components=mc,
-        open_exchanges=True,
-        solution=solution,
-        weights=weights,
-        atol=tol,
-        rtol=tol,
-    )
-    if res is None:
-        logger.info("Could not get a minimal medium for sample %s." % s)
-        return None
-    result = dict()
-    if solution:
-        medium = res["medium"].to_frame()
-        result["growth"] = GrowthResults.from_solution(res["solution"], com)
-    else:
-        medium = res.to_frame()
-    medium.columns = ["flux"]
-    medium["sample_id"] = s
-    medium.index.name = "reaction"
-    result["medium"] = medium.reset_index()
-    return result
+    pass
 
 
 def minimal_media(
@@ -170,32 +141,7 @@ def minimal_media(
 
 def _fix_medium(args):
     """Get the fixed medium for a model."""
-    sid, p, growth, min_growth, max_import, mip, medium, weights = args
-    com = load_pickle(p)
-    try:
-        fixed = mm.complete_medium(
-            com,
-            medium,
-            growth=growth,
-            min_growth=min_growth,
-            max_import=max_import,
-            minimize_components=mip,
-            weights=weights,
-        )
-    except Exception:
-        logger.error("Can't reach the specified growth rates for model %s." % sid)
-        return None
-    fixed = pd.DataFrame({"reaction": fixed.index, "flux": fixed.values})
-    fixed["metabolite"] = [
-        list(com.reactions.get_by_id(r).metabolites.keys())[0].id
-        for r in fixed.reaction
-    ]
-    fixed["description"] = [
-        list(com.reactions.get_by_id(r).metabolites.keys())[0].name
-        for r in fixed.reaction
-    ]
-    fixed["sample_id"] = sid
-    return fixed
+    pass
 
 
 def complete_community_medium(

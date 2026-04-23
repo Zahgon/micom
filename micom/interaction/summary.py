@@ -5,18 +5,7 @@ import pandas as pd
 
 def _summarize(ints: pd.DataFrame) -> pd.DataFrame:
     """Summarize the overall interactions."""
-    return ints.groupby("class").apply(
-        lambda df: pd.DataFrame(
-            {
-                "flux": df.flux.sum(),
-                "mass_flux": (df.flux * df.molecular_weight).sum() * 1e-3,
-                "C_flux": (df.flux * df.C_number).sum(),
-                "N_flux": (df.flux * df.N_number).sum(),
-                "n_ints": df.metabolite.count(),
-            },
-            index=[0],
-        )
-    )
+    pass
 
 
 def summarize_interactions(ints: pd.DataFrame) -> pd.DataFrame:

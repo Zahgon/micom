@@ -305,84 +305,7 @@ class Community(cobra.Model):
         internal_exchange=1000,
     ):
         """Add exchange reactions for a new model."""
-        for r in reactions:
-            # Some sanity checks for whether the reaction is an exchange
-            ex = external_compartment + "__" + r.community_id
-            # Some AGORA models label the biomass demand as exchange
-            if any(bm in r.id.lower() for bm in ["biomass", "bm"]):
-                r.id = r.id.replace("EX_", "DM_")
-                continue
-            if not cobra.medium.is_boundary_type(r, "exchange", ex):
-                continue
-            if not r.id.lower().startswith("ex"):
-                logger.debug(
-                    "Reaction %s seems to be an exchange " % r.id
-                    + "reaction but its ID does not start with 'EX_'..."
-                )
-
-            export = len(r.reactants) == 1
-            if export:
-                lb = r.lower_bound / self.mass
-                ub = r.upper_bound
-            else:
-                lb = -r.upper_bound / self.mass
-                ub = -r.lower_bound
-            if lb < 0.0 and lb > -1e-6:
-                logger.info(
-                    "lower bound for %r below numerical accuracy "
-                    "-> adjusting to stabilize model."
-                )
-                lb = -1e-6
-            if ub > 0.0 and ub < 1e-6:
-                logger.info(
-                    "upper bound for %r below numerical accuracy "
-                    "-> adjusting to stabilize model."
-                )
-                ub = 1e-6
-            met = (r.reactants + r.products)[0]
-            old_compartment = compartment_id(met)
-            medium_id = re.sub(
-                COMPARTMENT_RE.format(old_compartment, old_compartment),
-                "",
-                met.global_id,
-            )
-            medium_id += "_m"
-            if medium_id == met.id:
-                medium_id += "_medium"
-            if medium_id not in self.metabolites:
-                # If metabolite does not exist in medium add it to the model
-                # and also add an exchange reaction for the medium
-                logger.info("adding metabolite %s to external medium" % medium_id)
-                medium_met = met.copy()
-                medium_met.id = medium_id
-                medium_met.compartment = "m"
-                medium_met.global_id = medium_id
-                medium_met.community_id = "medium"
-                ex_medium = cobra.Reaction(
-                    id="EX_" + medium_met.id,
-                    name=medium_met.id + " medium exchange",
-                    lower_bound=lb,
-                    upper_bound=ub,
-                )
-                ex_medium.add_metabolites({medium_met: -1})
-                ex_medium.global_id = ex_medium.id
-                ex_medium.community_id = "medium"
-                self.add_reactions([ex_medium])
-            else:
-                logger.info(
-                    "updating import rate for external metabolite %s" % medium_id
-                )
-                medium_met = self.metabolites.get_by_id(medium_id)
-                ex_medium = self.reactions.get_by_id("EX_" + medium_met.id)
-                ex_medium.lower_bound = min(lb, ex_medium.lower_bound)
-                ex_medium.upper_bound = max(ub, ex_medium.upper_bound)
-
-            coef = info.abundance
-            r.add_metabolites({medium_met: coef if export else -coef})
-            if export:
-                r.lower_bound = -internal_exchange
-            else:
-                r.upper_bound = internal_exchange
+        pass
 
     def __update_exchanges(self):
         """Update exchanges."""
@@ -441,23 +364,7 @@ class Community(cobra.Model):
             The maximal growth rate for the given taxa.
 
         """
-        logger.warning("`optimize_single` is deprecated and will be removed soon :(")
-        if isinstance(id, str):
-            if id not in self.__taxonomy.index:
-                raise ValueError(id + " not in taxonomy!")
-            info = self.__taxonomy.loc[id]
-        elif isinstance(id, int) and id >= 0 and id < len(self.__taxonomy):
-            info = self.__taxonomy.iloc[id]
-        else:
-            raise ValueError("`id` must be an id or positive index!")
-
-        logger.info("optimizing for {}".format(info.name))
-
-        obj = self.constraints["objective_" + info.name]
-        with self as m:
-            m.objective = obj.expression
-            m.solver.optimize()
-            return m.objective.value
+        pass
 
     def optimize_all(self, progress=False):
         """Return solutions for individually optimizing each model.
@@ -480,13 +387,7 @@ class Community(cobra.Model):
             The maximal growth rate for each taxa.
 
         """
-        logger.warning("`optimize_all` is deprecated and will be removed soon :(")
-        index = self.__taxonomy.index
-        if progress:
-            index = track(self.__taxonomy.index, description="Optimizing")
-
-        individual = (self.optimize_single(id) for id in index)
-        return pd.Series(individual, self.__taxonomy.index)
+        pass
 
     def optimize(
         self, fluxes=False, pfba=False, raise_error=False, atol=None, rtol=None
@@ -548,11 +449,11 @@ class Community(cobra.Model):
         Setting this attribute will also trigger the appropriate updates in
         the exchange fluxes and the community objective.
         """
-        return self.__taxonomy.abundance
+        pass
 
     @abundances.setter
     def abundances(self, value):
-        self.set_abundance(value, normalize=True)
+        pass
 
     def set_abundance(self, value, normalize=True):
         """Change abundances for one or more taxa.
@@ -593,7 +494,7 @@ class Community(cobra.Model):
 
         This attribute only returns a copy.
         """
-        return self.__taxonomy.copy()
+        pass
 
     @property
     def modification(self):
@@ -601,12 +502,12 @@ class Community(cobra.Model):
 
         Will be None if the community is unmodified.
         """
-        return self._modification
+        pass
 
     @modification.setter
     @cobra.util.context.resettable
     def modification(self, mod):
-        self._modification = mod
+        pass
 
     @property
     def exchanges(self):
@@ -615,7 +516,7 @@ class Community(cobra.Model):
         Uses several heuristics based on the reaction name and compartments
         to exclude reactions that are *not* exchange reactions.
         """
-        return cobra.medium.find_boundary_types(self, "exchange", "m")
+        pass
 
     @property
     def internal_exchanges(self):
@@ -623,16 +524,12 @@ class Community(cobra.Model):
 
         Internal exchanges are exchanges between individual taxa and the medium.
         """
-        return [
-            r
-            for r in self.reactions
-            if len(r.metabolites) == 2 and "m" in [m.compartment for m in r.metabolites]
-        ]
+        pass
 
     @property
     def medium(self):
         """Return the medium."""
-        return super().medium
+        pass
 
     @medium.setter
     def medium(self, fluxes):
@@ -644,37 +541,7 @@ class Community(cobra.Model):
             The largest allowed import flux for the component. Index or key must be a
             reaction ID and the flux should be positive.
         """
-        if isinstance(fluxes, pd.Series):
-            fluxes = fluxes.to_dict()
-
-        exids = set(r.id for r in self.exchanges)
-        rids = set(k for k in fluxes)
-        found = rids & exids
-        C_num = sum(
-            cobra.core.formula.Formula(ex_metabolite(self, rid).formula).elements.get(
-                "C", 0
-            )
-            for rid in found
-        )
-        not_found = rids - exids
-        if len(found) == 0:
-            raise ValueError(
-                "No ID from the medium could be found in the exchange reactions. "
-                "This means you probably have mismatched IDs..."
-            )
-        elif C_num == 0:
-            logger.warning(
-                "There does not seem to be any carbon source in your medium. "
-                "Please double-check your medium IDs. "
-            )
-        if len(not_found) > 0:
-            logger.info(
-                "I could not find the following exchanges "
-                "in your model: %s" % ", ".join(not_found)
-            )
-        super(Community, type(self)).medium.fset(
-            self, {rid: fluxes[rid] for rid in found}
-        )
+        pass
 
     @property
     def build_metrics(self):
@@ -682,13 +549,7 @@ class Community(cobra.Model):
 
         Only available when built using a model database.
         """
-        if self.__db_metrics is not None:
-            return self.__db_metrics
-        else:
-            raise ValueError(
-                "Metrics are only available for models build using a model "
-                "database :("
-            )
+        pass
 
     def optcom(self, strategy="lagrangian", min_growth=0.0, fluxes=False, pfba=True):
         """Run OptCom for the community.
@@ -857,9 +718,7 @@ class Community(cobra.Model):
     @property
     def scale(self):
         """Get a scale to improve numerical properties."""
-        if "cplex" in str(self.problem):
-            return 1000.0
-        return 1.0
+        pass
 
     def to_pickle(self, filename):
         """Save a community in serialized form.
@@ -874,15 +733,9 @@ class Community(cobra.Model):
         Nothing
 
         """
-        with open(filename, mode="wb") as out:
-            pickle.dump(self, out, protocol=pickle.HIGHEST_PROTOCOL)
+        pass
 
     @cobra.Model.solver.setter
     def solver(self, s):
         """Set the solver."""
-        if hasattr(self.solver.configuration, "lp_method"):
-            self.solver.configuration.lp_method = "auto"
-        if hasattr(self.solver.configuration, "qp_method"):
-            self.solver.configuration.qp_method = "auto"
-        cobra.Model.solver.fset(self, s)
-        adjust_solver_config(self.solver)
+        pass

@@ -57,22 +57,7 @@ def load_qiime_manifest(artifact):
 
 def load_qiime_model(artifact, id):
     """Load a model from a Qiime 2 artifact."""
-    meta = metadata(artifact)
-    if meta["type"] != "CommunityModels[Pickle]":
-        raise ValueError(
-            "%s is not a q2-micom community model collection :(" % artifact
-        )
-    uuid = meta["uuid"]
-    with ZipFile(artifact) as zf, TemporaryDirectory(prefix="micom_") as td:
-        try:
-            zf.extract("%s/data/%s.pickle" % (uuid, id), str(td))
-        except Exception:
-            raise ValueError(
-                "Could not extract model with ID `%s` :(. "
-                "Are you sure the ID is valid?" % id
-            )
-        model = load_pickle(path.join(str(td), uuid, "data", "%s.pickle" % id))
-    return model
+    pass
 
 
 def load_qiime_medium(artifact):

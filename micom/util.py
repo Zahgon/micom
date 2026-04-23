@@ -31,9 +31,7 @@ COMPARTMENT_RE = "(_{}$)|([^a-zA-Z0-9 :]{}[^a-zA-Z0-9 :]$)"
 
 def is_active_demand(r):
     """Check if a reaction is a demand reaction."""
-    return (len(r.reactants) == len(r.metabolites) and r.lower_bound > 1e-6) or (
-        len(r.products) == len(r.metabolites) and r.upper_bound < -1e-6
-    )
+    pass
 
 
 def fix_demands(model):
@@ -109,24 +107,12 @@ def load_pickle(filename):
 
 def serialize_models(files, dir="."):
     """Convert several models to Python pickles."""
-    for f in files:
-        fname = path.basename(f).split(".")[0]
-        model = load_model(f)
-        logger.info("serializing {}".format(f))
-        pickle.dump(
-            model,
-            open(path.join(dir, fname + ".pickle"), "wb"),
-            protocol=pickle.HIGHEST_PROTOCOL,
-        )
+    pass
 
 
 def chr_or_input(m):
     """Return ascii character for the ordinal or the original string."""
-    i = int(m.groups()[0])
-    if i > 31 and i < 128:
-        return chr(i)
-    else:
-        return "__%d__" % i
+    pass
 
 
 def clean_ids(id):
@@ -200,17 +186,7 @@ def join_models(model_files, id=None):
 
 def fluxes_from_primals(model, info):
     """Extract a list of fluxes from the model primals."""
-    primals = model.solver.primal_values
-    rxns = model.reactions.query(lambda r: info.id == r.community_id)
-    rids = [r.global_id for r in rxns]
-
-    fluxes = (
-        primals[rxn.forward_variable.name] - primals[rxn.reverse_variable.name]
-        for rxn in rxns
-    )
-    fluxes = pd.Series(fluxes, rids, name=info.id)
-
-    return fluxes
+    pass
 
 
 def add_var_from_expression(model, name, expr, lb=None, ub=None):

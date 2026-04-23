@@ -7,9 +7,7 @@ from micom.workflows import GrowthResults
 
 def _mes(df: pd.DataFrame) -> float:
     """Helper to calculate the MES score."""
-    cn = Counter(df.direction)
-    p, c = cn["export"], cn["import"]
-    return pd.Series(2.0 * p * c / (p + c), index=["MES"])
+    pass
 
 
 def MES(results: GrowthResults, cutoff: float = None) -> pd.DataFrame:

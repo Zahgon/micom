@@ -20,59 +20,12 @@ logger = logging.getLogger(__name__)
 
 def _grow(args):
     """Get the maximum growth rate under a given medium."""
-    mid, file, med = args
-    mod = load_model(file)
-    good = med[med.index.isin([r.id for r in mod.exchanges])]
-    if len(good) == 0:
-        logger.warning(
-            "Could not find any reactions from the medium in `%s`. "
-            "Maybe a mismatch in IDs?"
-        )
-    mod.medium = med[med.index.isin([r.id for r in mod.exchanges])]
-    rate = mod.slim_optimize()
-    return {"id": mid, "growth_rate": rate}
+    pass
 
 
 def _try_complete(args):
     """Try to complete the medium for a model."""
-    file, med, growth, max_import, mip, w, strict = args
-    mod = load_model(file)
-    exc = find_external_compartment(mod)
-    if exc.startswith("C_"):  # for CARVEME models
-        exc = exc[2:]
-    try:
-        fixed = mm.complete_medium(
-            mod,
-            med,
-            growth,
-            max_import=max_import,
-            strict=strict,
-            minimize_components=mip,
-            weights=w,
-        )
-        added = sum(i not in med.index for i in fixed.index)
-        added_flux = fixed.sum() - med[med.index.isin(fixed.index)].sum()
-        can_grow = True
-        logger.info(
-            "Could grow `%s` by adding %d imports"
-            "and %g additional .flux" % (file, added, added_flux)
-        )
-    except OptimizationError:
-        fixed = pd.Series(float("nan"), index=med.index)
-        added = float("nan")
-        added_flux = float("nan")
-        can_grow = False
-        logger.info("Could not grow `%s`." % file)
-    fixed.index = [
-        re.sub(
-            "(_{}$)|([^a-zA-Z0-9 :]{}[^a-zA-Z0-9 :]$)".format(exc, exc),
-            "_m",
-            rid,
-        )
-        for rid in fixed.index
-    ]
-
-    return (can_grow, added, added_flux, fixed)
+    pass
 
 
 def check_db_medium(model_db, medium, threads=1):
@@ -243,8 +196,7 @@ def complete_db_medium(
 
 def _annotate(f):
     """Get annotation for a model."""
-    mod = load_model(f)
-    return annotate_metabolites_from_exchanges(mod)
+    pass
 
 
 def db_annotations(
@@ -269,25 +221,4 @@ def db_annotations(
     pd.DataFrame
         Annotations for all exchanged metabolites.
     """
-    compressed = model_db.endswith(".qza") or model_db.endswith(".zip")
-    if compressed:
-        tdir = TemporaryDirectory(prefix="micom_")
-    if model_db.endswith(".qza"):
-        manifest = load_qiime_model_db(model_db, tdir.name)
-    elif model_db.endswith(".zip"):
-        manifest = load_zip_model_db(model_db, tdir.name)
-    else:
-        manifest = load_manifest(model_db)
-    rank = manifest["summary_rank"][0]
-    logger.info(
-        "Getting annotations from %d %s-level models ." % (manifest.shape[0], rank)
-    )
-
-    args = manifest.file.tolist()
-    results = workflow(_annotate, args, threads)
-    anns = pd.concat(results).drop_duplicates(subset=["reaction"])
-
-    if compressed:
-        tdir.cleanup()
-
-    return anns
+    pass

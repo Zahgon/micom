@@ -30,10 +30,7 @@ DIRECTION = pd.Series(["import", "export"], index=[0, 1])
 
 def _group_taxa(values, ids, taxa, what="reaction"):
     """Format a list of values by id and taxa."""
-    df = pd.DataFrame({values.name: values, what: ids, "compartment": taxa})
-    df = df.pivot(index="compartment", columns=what, values=values.name)
-    df.name = values.name
-    return df
+    pass
 
 
 class CommunitySolution(Solution):
@@ -119,23 +116,7 @@ class CommunitySolution(Solution):
         self.growth_rate = sum(community.abundances * gcs)
 
     def _repr_html_(self):
-        if self.status in good:
-            with pd.option_context("display.max_rows", 10):
-                html = (
-                    "<strong>community growth:</strong> {:.3f}"
-                    "<br><strong>status:</strong> {}"
-                    "<br><strong>taxa:</strong>{}".format(
-                        sum(
-                            self.members.abundance.dropna()
-                            * self.members.growth_rate.dropna()
-                        ),
-                        self.status,
-                        self.members._repr_html_(),
-                    )
-                )
-        else:
-            html = "<strong>{}</strong> solution :(".format(self.status)
-        return html
+        pass
 
     def __repr__(self):
         """Convert CommunitySolution instance to string representation."""
